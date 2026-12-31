@@ -1,19 +1,33 @@
 package main
 
 import (
+	"fmt"
+	"log"
+
+	"github.com/buzhibuyu/code-level-backend/config"
+	"github.com/buzhibuyu/code-level-backend/pkg/database"
+	"github.com/buzhibuyu/code-level-backend/router"
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	roter := gin.Default()
+	cfg, err := config.LoadConfig()
+	if err != nil {
+		log.Fatalf("加载配置失败: %v", err)
+	}
+	db, err := database.InitMySQL(cfg.Databases.MySQL)
+	if err != nil {
+		log.Fatalf("MySQL 初始化失败: %v", err)
+	}
+	log.Println("MySQL 连接成功")
+	dbs := &database.Databases{
+    MySQL: db,
+}
+	gin.SetMode(cfg.Server.Mode)
+	r := router.SetupRouter(dbs)
 
-	roter.GET("/ping", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"message": "pong",
-		})
-
-	})
-
-	roter.Run(":8080")
+	if err := r.Run(fmt.Sprintf(":%d", cfg.Server.Port)); err != nil {
+		log.Fatalf("服务器启动失败: %v", err)
+	}
 
 }
