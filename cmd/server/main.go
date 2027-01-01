@@ -20,9 +20,14 @@ func main() {
 		log.Fatalf("MySQL 初始化失败: %v", err)
 	}
 	log.Println("MySQL 连接成功")
+	if err := database.Migrate(db); err != nil {
+		log.Fatalf("数据库迁移失败: %v", err)
+	}
+
+	log.Println("数据库迁移成功")
 	dbs := &database.Databases{
-    MySQL: db,
-}
+		MySQL: db,
+	}
 	gin.SetMode(cfg.Server.Mode)
 	r := router.SetupRouter(dbs)
 
